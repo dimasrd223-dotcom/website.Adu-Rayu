@@ -1,0 +1,373 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover"
+    />
+    <title>Guess the Number</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --card: #ffffff;
+        --soft: #eef1fb;
+        --text: #222842;
+        --muted: #878ea8;
+        --line: rgba(34, 40, 66, 0.1);
+        --accent: #5b6cff;
+        --low: #2f9bff;
+        --high: #ff7a3d;
+        --win: #26c281;
+        --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
+      }
+      * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      html,
+      body {
+        height: 100%;
+      }
+      body {
+        font-family: "Outfit", sans-serif;
+        color: var(--text);
+        user-select: none;
+        background: radial-gradient(
+          130% 80% at 50% 0%,
+          #f4f6ff,
+          #e7ebfb 70%,
+          #dfe4f7
+        );
+        display: grid;
+        place-items: center;
+        padding: 18px;
+      }
+
+      .game {
+        width: 100%;
+        max-width: 360px;
+        background: var(--card);
+        border-radius: 30px;
+        padding: 24px;
+        box-shadow: 0 30px 70px -30px rgba(40, 46, 90, 0.4);
+      }
+
+      .top {
+        text-align: center;
+        margin-bottom: 16px;
+      }
+      h1 {
+        font-size: 1.4rem;
+        font-weight: 800;
+        letter-spacing: -0.01em;
+      }
+      .sub {
+        color: var(--muted);
+        font-size: 0.88rem;
+        margin-top: 2px;
+      }
+
+      .display {
+        background: var(--soft);
+        border-radius: 20px;
+        padding: 18px;
+        text-align: center;
+        margin-bottom: 12px;
+      }
+      .entry {
+        font-size: 2.6rem;
+        font-weight: 800;
+        letter-spacing: 0.04em;
+        line-height: 1.1;
+        min-height: 2.8rem;
+      }
+      .entry.dim {
+        color: var(--muted);
+      }
+      .display.shake {
+        animation: shake 0.35s;
+      }
+      @keyframes shake {
+        0%,
+        100% {
+          transform: translateX(0);
+        }
+        20% {
+          transform: translateX(-7px);
+        }
+        40% {
+          transform: translateX(7px);
+        }
+        60% {
+          transform: translateX(-5px);
+        }
+        80% {
+          transform: translateX(5px);
+        }
+      }
+
+      .feedback {
+        text-align: center;
+        font-weight: 700;
+        font-size: 1.02rem;
+        min-height: 1.5rem;
+        margin-bottom: 6px;
+      }
+      .feedback.low {
+        color: var(--low);
+      }
+      .feedback.high {
+        color: var(--high);
+      }
+      .feedback.win {
+        color: var(--win);
+      }
+      .meta {
+        display: flex;
+        justify-content: center;
+        gap: 16px;
+        color: var(--muted);
+        font-size: 0.82rem;
+        font-weight: 600;
+        margin-bottom: 12px;
+      }
+      .meta b {
+        color: var(--text);
+      }
+
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 6px;
+        justify-content: center;
+        min-height: 30px;
+        margin-bottom: 14px;
+      }
+      .chip {
+        font-size: 0.8rem;
+        font-weight: 700;
+        padding: 5px 11px;
+        border-radius: 999px;
+        background: var(--soft);
+        display: flex;
+        align-items: center;
+        gap: 4px;
+      }
+      .chip.low {
+        color: var(--low);
+      }
+      .chip.high {
+        color: var(--high);
+      }
+      .chip.win {
+        background: rgba(38, 194, 129, 0.15);
+        color: var(--win);
+      }
+
+      .pad {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 8px;
+        margin-bottom: 12px;
+      }
+      .key {
+        border: none;
+        background: var(--soft);
+        color: var(--text);
+        font-family: inherit;
+        font-weight: 700;
+        font-size: 1.3rem;
+        padding: 15px 0;
+        border-radius: 15px;
+        cursor: pointer;
+        transition: 0.12s var(--ease);
+      }
+      .key:active {
+        transform: scale(0.93);
+        background: #e2e6f5;
+      }
+      .key.fn {
+        font-size: 1rem;
+        color: var(--muted);
+      }
+
+      .action {
+        width: 100%;
+        border: none;
+        font-family: inherit;
+        font-weight: 800;
+        font-size: 1.05rem;
+        color: #fff;
+        padding: 16px;
+        border-radius: 16px;
+        cursor: pointer;
+        background: var(--accent);
+        box-shadow: 0 14px 28px -12px var(--accent);
+        transition: 0.2s var(--ease);
+      }
+      .action:active {
+        transform: scale(0.98);
+      }
+      .action.win {
+        background: var(--win);
+        box-shadow: 0 14px 28px -12px var(--win);
+      }
+    </style>
+  </head>
+  <body>
+    <div class="game">
+      <div class="top">
+        <h1>Guess the Number</h1>
+        <div class="sub" id="sub">I'm thinking of a number from 1 to 100.</div>
+      </div>
+
+      <div class="display" id="display">
+        <div class="entry dim" id="entry">—</div>
+      </div>
+      <div class="feedback" id="feedback">Take a guess!</div>
+      <div class="meta">
+        <span>Guesses <b id="gcount">0</b></span
+        ><span>Best <b id="best">—</b></span>
+      </div>
+      <div class="chips" id="chips"></div>
+
+      <div class="pad" id="pad">
+        <button class="key" data-k="1">1</button
+        ><button class="key" data-k="2">2</button
+        ><button class="key" data-k="3">3</button>
+        <button class="key" data-k="4">4</button
+        ><button class="key" data-k="5">5</button
+        ><button class="key" data-k="6">6</button>
+        <button class="key" data-k="7">7</button
+        ><button class="key" data-k="8">8</button
+        ><button class="key" data-k="9">9</button>
+        <button class="key fn" data-k="clear">Clear</button
+        ><button class="key" data-k="0">0</button
+        ><button class="key fn" data-k="back">⌫</button>
+      </div>
+
+      <button class="action" id="action">Guess</button>
+    </div>
+
+    <script>
+      let target,
+        guesses,
+        lo,
+        hi,
+        entry,
+        won,
+        best = null;
+      const entryEl = document.getElementById("entry"),
+        fb = document.getElementById("feedback");
+      const gcount = document.getElementById("gcount"),
+        bestEl = document.getElementById("best");
+      const chips = document.getElementById("chips"),
+        action = document.getElementById("action");
+      const display = document.getElementById("display"),
+        sub = document.getElementById("sub");
+
+      function newGame() {
+        target = 1 + Math.floor(Math.random() * 100);
+        guesses = 0;
+        lo = 1;
+        hi = 100;
+        entry = "";
+        won = false;
+        gcount.textContent = 0;
+        chips.innerHTML = "";
+        fb.textContent = "Take a guess!";
+        fb.className = "feedback";
+        sub.textContent = "I'm thinking of a number from 1 to 100.";
+        action.textContent = "Guess";
+        action.classList.remove("win");
+        renderEntry();
+      }
+      function renderEntry() {
+        entryEl.textContent = entry === "" ? "—" : entry;
+        entryEl.classList.toggle("dim", entry === "");
+      }
+      function press(k) {
+        if (won) return;
+        if (k === "clear") entry = "";
+        else if (k === "back") entry = entry.slice(0, -1);
+        else if (entry.length < 3) entry += k;
+        renderEntry();
+        if (navigator.vibrate) navigator.vibrate(6);
+      }
+      function reject(msg) {
+        fb.textContent = msg;
+        fb.className = "feedback";
+        display.classList.remove("shake");
+        void display.offsetWidth;
+        display.classList.add("shake");
+        if (navigator.vibrate) navigator.vibrate(20);
+      }
+      function guess() {
+        const n = parseInt(entry, 10);
+        if (!n || n < 1 || n > 100)
+          return reject("Enter a number from 1 to 100");
+        guesses++;
+        gcount.textContent = guesses;
+        let cls, txt, arrow;
+        if (n === target) {
+          won = true;
+          cls = "win";
+          txt = `Correct! You got it in ${guesses} ${guesses === 1 ? "guess" : "guesses"} 🎉`;
+          arrow = "✓";
+          if (best === null || guesses < best) {
+            best = guesses;
+            bestEl.textContent = best;
+          }
+          action.textContent = "Play again";
+          action.classList.add("win");
+          if (navigator.vibrate) navigator.vibrate([60, 40, 60]);
+        } else if (n < target) {
+          cls = "low";
+          txt = "Too low — aim higher ↑";
+          arrow = "↑";
+          lo = Math.max(lo, n + 1);
+          if (navigator.vibrate) navigator.vibrate(12);
+        } else {
+          cls = "high";
+          txt = "Too high — aim lower ↓";
+          arrow = "↓";
+          hi = Math.min(hi, n - 1);
+          if (navigator.vibrate) navigator.vibrate(12);
+        }
+        fb.textContent = txt;
+        fb.className = "feedback " + cls;
+        if (!won) sub.textContent = `It's somewhere between ${lo} and ${hi}.`;
+        const c = document.createElement("span");
+        c.className = "chip " + cls;
+        c.textContent = n + " " + arrow;
+        chips.prepend(c);
+        [...chips.children].slice(8).forEach((e) => e.remove());
+        entry = "";
+        renderEntry();
+      }
+
+      document.getElementById("pad").addEventListener("click", (e) => {
+        const b = e.target.closest(".key");
+        if (b) press(b.dataset.k);
+      });
+      action.addEventListener("click", () => {
+        won ? newGame() : guess();
+      });
+      addEventListener("keydown", (e) => {
+        if (e.key >= "0" && e.key <= "9") press(e.key);
+        else if (e.key === "Backspace") press("back");
+        else if (e.key === "Enter") action.click();
+      });
+
+      newGame();
+    </script>
+  </body>
+</html>
